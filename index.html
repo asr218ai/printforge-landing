@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintForge — 3D Printing Solutions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: #16161f;
+            --accent: #ff6b35;
+            --accent-light: #ff8c5a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8a8a9a;
+            --text-muted: #5a5a6a;
+            --border: #22222c;
+            --gradient-start: #ff6b35;
+            --gradient-end: #ff3366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image:
+                linear-gradient(rgba(255,107,53,0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,107,53,0.3) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            animation: floatOrb 15s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 107, 53, 0.08);
+            top: -100px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 51, 102, 0.06);
+            bottom: 20%;
+            left: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text h1 span {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        /* 3D Printer Visual */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .printer-3d {
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .printer-frame {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg-card);
+        }
+
+        .printer-gantry {
+            position: absolute;
+            top: 50px;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 2px;
+            animation: gantryMove 4s ease-in-out infinite;
+        }
+
+        @keyframes gantryMove {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(40px); }
+        }
+
+        .print-head {
+            position: absolute;
+            top: 42px;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+            animation: headMove 4s ease-in-out infinite;
+        }
+
+        @keyframes headMove {
+            0%, 100% { left: 30%; }
+            50% { left: 70%; }
+        }
+
+        .print-nozzle {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            width: 2px;
+            height: 280px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+
+        .print-object {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(255, 51, 102, 0.1));
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            animation: objectGrow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes objectGrow {
+            0% { height: 80px; opacity: 0.6; }
+            100% { height: 160px; opacity: 1; }
+        }
+
+        .layer-lines {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+        }
+
+        .layer-lines div {
+            height: 2px;
+            background: rgba(255, 107, 53, 0.2);
+            margin: 4px 0;
+            border-radius: 1px;
+            animation: layerAppear 3s ease-in-out infinite;
+        }
+
+        .layer-lines div:nth-child(1) { width: 100%; animation-delay: 0s; }
+        .layer-lines div:nth-child(2) { width: 90%; animation-delay: 0.2s; }
+        .layer-lines div:nth-child(3) { width: 95%; animation-delay: 0.4s; }
+        .layer-lines div:nth-child(4) { width: 85%; animation-delay: 0.6s; }
+        .layer-lines div:nth-child(5) { width: 100%; animation-delay: 0.8s; }
+
+        @keyframes layerAppear {
+            0%, 50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Services Section */
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 53, 0.3);
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Process Section */
+        .process-section {
+            background: var(--bg-secondary);
+            padding: 6rem 2rem;
+        }
+
+        .process-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .step:not(:last-child) .step-number::after {
+            content: '';
+            position: absolute;
+            right: -100%;
+            top: 50%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gradient-start), transparent);
+        }
+
+        .step h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-container::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .cta-section p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .printer-3d {
+                width: 300px;
+                height: 300px;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .stats-container,
+            .process-steps {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <nav>
+        <a href="#" class="logo">
+            <div class="logo-icon">
+                <i data-lucide="box" style="width:20px;height:20px;color:white;"></i>
+            </div>
+            PrintForge
+        </a>
+        <ul class="nav-links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="cta-btn">Get a Quote</a>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Turn Ideas Into <span>Physical Reality</span></h1>
+                <p>Professional 3D printing services for prototypes, products, and custom parts. From concept to tangible — fast, precise, and affordable.</p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="cta-btn">Start Your Project</a>
+                    <a href="#services" class="btn-secondary">Explore Services</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="printer-3d">
+                    <div class="printer-frame"></div>
+                    <div class="printer-gantry">
+                        <div class="print-head"></div>
+                    </div>
+                    <div class="print-nozzle"></div>
+                    <div class="layer-lines">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <div class="print-object"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="stats-bar">
+        <div class="stats-container">
+            <div class="stat-item">
+                <h3>50K+</h3>
+                <p>Parts Printed</p>
+            </div>
+            <div class="stat-item">
+                <h3>24h</h3>
+                <p>Fastest Turnaround</p>
+            </div>
+            <div class="stat-item">
+                <h3>99.7%</h3>
+                <p>Accuracy Rate</p>
+            </div>
+            <div class="stat-item">
+                <h3>200+</h3>
+                <p>Happy Clients</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="services" class="section">
+        <div class="section-header">
+            <h2>Our Services</h2>
+            <p>From rapid prototyping to production-grade manufacturing, we've got your 3D printing needs covered.</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="zap" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>Rapid Prototyping</h3>
+                <p>Test your designs fast. Get physical prototypes in your hands within 24 hours to validate form, fit, and function.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="layers" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>Production Printing</h3>
+                <p>Scale from one to thousands. Our industrial printers handle batch production with consistent quality and tight tolerances.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="palette" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>Custom Design</h3>
+                <p>Got an idea but no file? Our designers can turn sketches, photos, or concepts into print-ready 3D models.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="shapes" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>Multi-Material</h3>
+                <p>PLA, PETG, ABS, TPU, resin, nylon — we print in the material that fits your use case, budget, and durability needs.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="scan" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>3D Scanning</h3>
+                <p>Reverse engineer existing parts. We scan objects and create accurate digital models for reproduction or modification.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i data-lucide="wrench" style="width:24px;height:24px;"></i>
+                </div>
+                <h3>Post-Processing</h3>
+                <p>Sanding, painting, assembly, and finishing. We deliver display-ready or production-ready parts, not raw prints.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="process" class="process-section">
+        <div class="process-container">
+            <div class="section-header">
+                <h2>How It Works</h2>
+                <p>Simple, transparent, and fast. From upload to doorstep in 4 easy steps.</p>
+            </div>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Upload</h3>
+                    <p>Send us your 3D file (STL, OBJ, STEP) or describe your idea. We'll review it for free.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Quote</h3>
+                    <p>Get an instant price based on material, size, and complexity. No hidden fees.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Print</h3>
+                    <p>We print your part with precision. Real-time updates so you know exactly where things stand.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Deliver</h3>
+                    <p>Carefully packed and shipped to your door. Or pick it up locally if you're nearby.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="cta-section">
+        <div class="cta-container">
+            <h2>Ready to Print Something?</h2>
+            <p>Upload your design or tell us what you need. We'll get back to you with a quote within the hour.</p>
+            <a href="mailto:hello@printforge.co" class="cta-btn" style="font-size:1.1rem;padding:1rem 2.5rem;">Get Started Now</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>PrintForge — 3D Printing Solutions. Precision made tangible.</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
